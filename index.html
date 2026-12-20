@@ -1,1 +1,387 @@
 
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบลงเวลาปฏิบัติงาน</title>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<style>
+:root {
+  --green:#176b45;
+  --deep:#104d34;
+  --gold:#d6ad35;
+  --bg:#f4f7f3;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  padding:20px;
+  background:linear-gradient(135deg,#f4f8f3,#eef3ed);
+  font-family:Arial,'Noto Sans Thai',sans-serif;
+  color:#23352b;
+}
+.panel {
+  max-width:760px;
+  margin:20px auto;
+  background:white;
+  border-radius:22px;
+  box-shadow:0 12px 35px #193b2412;
+  overflow:hidden;
+}
+.head {
+  text-align:center;
+  padding:25px 15px 18px;
+  background:linear-gradient(120deg,#fff,#f2f8f1);
+  border-bottom:3px solid var(--gold);
+}
+.logo {
+  font-size:55px;
+  color:var(--green);
+}
+.title {
+  color:var(--deep);
+  font-size:27px;
+  font-weight:800;
+  margin:8px 0;
+}
+.sub { color:#688071; }
+.content { padding:22px; }
+.mode {
+  display:flex;
+  gap:10px;
+  margin-bottom:18px;
+}
+.mode button {
+  flex:1;
+  border:0;
+  border-radius:12px;
+  padding:14px;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+  background:#edf2ed;
+  color:#42604d;
+}
+.mode button.active.in {
+  background:var(--green);
+  color:white;
+}
+.mode button.active.out {
+  background:#a87913;
+  color:white;
+}
+.camera {
+  max-width:520px;
+  margin:auto;
+}
+#reader {
+  width:100%;
+  min-height:260px;
+  border:2px dashed #9bb6a0;
+  border-radius:18px;
+  padding:10px;
+  background:#f9fcf8;
+  overflow:hidden;
+}
+#reader video {
+  border-radius:12px;
+}
+.hint {
+  text-align:center;
+  color:#6a7c70;
+  margin:14px 0;
+}
+.result {
+  display:none;
+  margin:18px auto;
+  padding:20px;
+  border-radius:16px;
+  text-align:center;
+  background:#f0f7f0;
+  border:1px solid #d5e7d6;
+}
+.result.error {
+  background:#fff5f2;
+  border-color:#f0d0c8;
+}
+.person {
+  font-size:25px;
+  font-weight:800;
+  color:var(--deep);
+  margin:10px;
+}
+.time {
+  font-size:34px;
+  font-weight:800;
+  color:var(--green);
+}
+.status {
+  text-align:center;
+  color:#64776a;
+  font-size:14px;
+  margin-top:12px;
+}
+.footer {
+  text-align:center;
+  color:#809084;
+  font-size:12px;
+  padding:12px;
+}
+@media(max-width:600px) {
+  body { padding:8px; }
+  .panel { margin:5px auto; }
+  .title { font-size:22px; }
+  .content { padding:12px; }
+}
+</style>
+</head>
+
+<body>
+
+<main class="panel">
+  <header class="head">
+    <div class="logo">✿</div>
+    <div class="title">ระบบลงเวลาปฏิบัติงาน</div>
+    <div class="sub">STAFF ATTENDANCE SYSTEM</div>
+  </header>
+
+  <section class="content">
+
+    <div class="mode">
+      <button id="inBtn" class="active in" onclick="setMode('IN')">
+        เข้างาน
+      </button>
+      <button id="outBtn" onclick="setMode('OUT')">
+        ออกงาน
+      </button>
+    </div>
+
+    <div class="camera">
+      <div id="reader"></div>
+      <div class="hint">กรุณานำ QR Code บัตรพนักงานมาแสดงหน้ากล้อง</div>
+    </div>
+
+    <div id="result" class="result">
+      <div id="message"></div>
+      <div id="person" class="person"></div>
+      <div id="time" class="time"></div>
+    </div>
+
+    <div class="status" id="status">กำลังเตรียมกล้อง...</div>
+
+  </section>
+
+  <div class="footer">STAFF ATTENDANCE SYSTEM</div>
+</main>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbyKHHydBv1cSeP6fuRa_vzblwtiy4i6CxSMFGcgCuYQbJCSId_5f-IVeqWbvnVcjlK3ww/exec';
+
+let mode = 'IN';
+let scanner = null;
+let busy = false;
+let lastToken = '';
+let lastAt = 0;
+
+function setMode(m) {
+  mode = m;
+
+  document.getElementById('inBtn').className =
+    m === 'IN' ? 'active in' : '';
+
+  document.getElementById('outBtn').className =
+    m === 'OUT' ? 'active out' : '';
+
+  document.getElementById('status').textContent =
+    m === 'IN' ? 'โหมดบันทึกเวลาเข้างาน' : 'โหมดบันทึกเวลาออกงาน';
+}
+
+function speak(text) {
+  if (!('speechSynthesis' in window) || !text) return;
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'th-TH';
+  utterance.rate = 0.92;
+
+  speechSynthesis.speak(utterance);
+}
+
+function showResult(r) {
+  const box = document.getElementById('result');
+
+  box.style.display = 'block';
+  box.className = 'result' + (r.ok ? '' : ' error');
+
+  document.getElementById('message').textContent =
+    r.message || '';
+
+  document.getElementById('person').textContent =
+    r.employee
+      ? r.employee.first + ' ' + r.employee.last
+      : '';
+
+  document.getElementById('time').textContent =
+    r.time || '';
+
+  speak(r.speech || r.message);
+}
+
+function sendToken(token) {
+  return new Promise((resolve, reject) => {
+
+    const callbackName =
+      'scanCallback_' + Date.now() + '_' +
+      Math.random().toString(36).slice(2);
+
+    const script = document.createElement('script');
+
+    const params = new URLSearchParams({
+      api: 'scan',
+      token: token,
+      action: mode,
+      callback: callbackName
+    });
+
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error('หมดเวลารอคำตอบจากระบบ กรุณาลองอีกครั้ง'));
+    }, 20000);
+
+    function cleanup() {
+      clearTimeout(timeout);
+      script.remove();
+      delete window[callbackName];
+    }
+
+    window[callbackName] = function(data) {
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = function() {
+      cleanup();
+      reject(new Error('เชื่อมต่อ Google Apps Script ไม่สำเร็จ'));
+    };
+
+    script.src = API_URL + '?' + params.toString();
+
+    document.body.appendChild(script);
+  });
+}
+
+async function onScanSuccess(decodedText) {
+
+  if (busy) return;
+
+  const now = Date.now();
+
+  if (decodedText === lastToken && now - lastAt < 5000) {
+    return;
+  }
+
+  lastToken = decodedText;
+  lastAt = now;
+  busy = true;
+
+  document.getElementById('status').textContent =
+    'กำลังตรวจสอบและบันทึกข้อมูล...';
+
+  try {
+    const result = await sendToken(decodedText);
+
+    showResult(result);
+
+    document.getElementById('status').textContent =
+      result.ok ? 'บันทึกสำเร็จ พร้อมสแกนบัตรใบถัดไป'
+                : 'ไม่สามารถบันทึกได้ พร้อมสแกนอีกครั้ง';
+
+  } catch (err) {
+
+    showResult({
+      ok:false,
+      message:err.message || 'เกิดข้อผิดพลาด'
+    });
+
+    document.getElementById('status').textContent =
+      'เชื่อมต่อระบบไม่สำเร็จ';
+
+  }
+
+  setTimeout(() => {
+    busy = false;
+  }, 1800);
+}
+
+async function startCamera() {
+
+  document.getElementById('status').textContent =
+    'กำลังค้นหากล้อง Webcam...';
+
+  try {
+
+    const cameras = await Html5Qrcode.getCameras();
+
+    if (!cameras || cameras.length === 0) {
+      throw new Error('ไม่พบกล้องที่เชื่อมต่อ');
+    }
+
+    const camera =
+      cameras.find(c => c.label.toLowerCase().includes('c920')) ||
+      cameras.find(c => c.label.toLowerCase().includes('webcam')) ||
+      cameras[0];
+
+    scanner = new Html5Qrcode('reader');
+
+    document.getElementById('status').textContent =
+      'กำลังเปิดกล้อง ' + camera.label;
+
+    await scanner.start(
+      camera.id,
+      {
+        fps:10,
+        qrbox:{width:240,height:240}
+      },
+      onScanSuccess
+    );
+
+    document.getElementById('status').textContent =
+      'กล้องพร้อมใช้งาน กรุณาแสดง QR Code';
+
+  } catch (err) {
+
+    console.error(err);
+
+    document.getElementById('status').textContent =
+      'เปิดกล้องไม่สำเร็จ: ' + (err.message || err);
+  }
+}
+
+window.addEventListener('load', () => {
+
+  setMode('IN');
+
+  if (!window.isSecureContext) {
+    document.getElementById('status').textContent =
+      'กรุณาเปิดเว็บไซต์ผ่าน HTTPS';
+    return;
+  }
+
+  if (!navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia) {
+    document.getElementById('status').textContent =
+      'เบราว์เซอร์ไม่รองรับการเปิดกล้อง';
+    return;
+  }
+
+  startCamera();
+});
+</script>
+
+</body>
+</html>
