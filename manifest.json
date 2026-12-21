@@ -1,0 +1,27 @@
+{
+  "id": "/staffscanner/",
+  "name": "TMWA Staff - ระบบลงเวลาปฏิบัติงาน",
+  "short_name": "TMWA Staff",
+  "description": "ระบบบัตรพนักงานและลงเวลาปฏิบัติงาน",
+  "lang": "th",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8faf7",
+  "theme_color": "#176b45",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

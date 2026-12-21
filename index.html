@@ -1,241 +1,115 @@
-
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ระบบลงเวลาปฏิบัติงาน</title>
+<meta name="theme-color" content="#176b45">
+<meta name="description" content="ระบบบัตรพนักงานและลงเวลาปฏิบัติงาน">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TMWA Staff">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --green:#176b45;
-  --deep:#104d34;
-  --gold:#c9a23a;
-  --ink:#243b30;
-}
+:root{--green:#176b45;--deep:#104d34;--gold:#c9a23a;--ink:#243b30}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  min-height:100vh;
-  font-family:'Kanit',sans-serif;
-  color:var(--ink);
-  background:
-    radial-gradient(circle at 5% 10%,#e7f0e6,transparent 32%),
-    radial-gradient(circle at 95% 90%,#f4eddc,transparent 30%),
-    #f8faf7;
-}
-.page{
-  max-width:1100px;
-  margin:auto;
-  padding:35px 22px 20px;
-}
-.header{
-  text-align:center;
-  padding:25px 10px 30px;
-}
-.logo{
-  width:145px;
-  height:145px;
-  object-fit:contain;
-  margin-bottom:15px;
-}
-.eyebrow{
-  color:var(--gold);
-  font-size:13px;
-  font-weight:500;
-  letter-spacing:3px;
-}
-h1{
-  color:var(--deep);
-  font-size:clamp(27px,5vw,39px);
-  font-weight:600;
-  margin:8px 0 5px;
-}
-.subtitle{
-  color:#78877c;
-  font-size:15px;
-  font-weight:300;
-}
-.gold-line{
-  width:90px;
-  height:3px;
-  background:linear-gradient(90deg,#e6d39b,var(--gold));
-  border-radius:10px;
-  margin:22px auto;
-}
-.welcome{
-  text-align:center;
-  margin-bottom:32px;
-}
-.welcome h2{
-  font-size:23px;
-  font-weight:500;
-  color:var(--deep);
-  margin:0 0 5px;
-}
-.welcome p{
-  color:#7b8a80;
-  font-size:14px;
-  margin:0;
-  font-weight:300;
-}
-.menus{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:20px;
-}
-.card{
-  background:#fff;
-  border:1px solid #e4ebe2;
-  border-radius:22px;
-  padding:30px 20px 25px;
-  text-align:center;
-  text-decoration:none;
-  color:inherit;
-  box-shadow:0 8px 25px #193b2409;
-  transition:.25s;
-  position:relative;
-  overflow:hidden;
-}
-.card:before{
-  content:"";
-  position:absolute;
-  top:0;left:0;
-  width:100%;height:4px;
-  background:linear-gradient(90deg,var(--green),var(--gold));
-}
-.card:hover{
-  transform:translateY(-7px);
-  box-shadow:0 16px 32px #193b2419;
-  border-color:#d6c28a;
-}
-.icon{
-  width:76px;
-  height:76px;
-  margin:5px auto 17px;
-  border-radius:22px;
-  background:#edf5ee;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  color:var(--green);
-  font-size:36px;
-}
-.card:nth-child(2) .icon{
-  background:#faf4e6;
-  color:#a47c20;
-}
-.card:nth-child(3) .icon{
-  background:#eef2ed;
-  color:#426b50;
-}
-.card h3{
-  font-size:19px;
-  color:var(--deep);
-  font-weight:500;
-  margin:0 0 8px;
-}
-.card p{
-  font-size:13px;
-  color:#829087;
-  font-weight:300;
-  line-height:1.8;
-  margin:0;
-}
-.open{
-  display:inline-block;
-  margin-top:22px;
-  padding:9px 23px;
-  background:var(--green);
-  color:white;
-  border-radius:30px;
-  font-size:13px;
-}
-.card:nth-child(2) .open{
-  background:#a47d24;
-}
-.footer{
-  text-align:center;
-  margin-top:55px;
-  padding:20px 10px;
-  border-top:1px solid #e5ebe3;
-  color:#91a096;
-  font-size:12px;
-  font-weight:300;
-}
+body{margin:0;min-height:100vh;font-family:'Kanit',sans-serif;color:var(--ink);background:radial-gradient(circle at 5% 10%,#e7f0e6,transparent 32%),radial-gradient(circle at 95% 90%,#f4eddc,transparent 30%),#f8faf7}
+.page{max-width:1100px;margin:auto;padding:35px 22px 20px}
+.header{text-align:center;padding:25px 10px 30px}
+.logo{width:145px;height:145px;object-fit:contain;margin-bottom:15px}
+.eyebrow{color:var(--gold);font-size:13px;font-weight:500;letter-spacing:3px}
+h1{color:var(--deep);font-size:clamp(27px,5vw,39px);font-weight:600;margin:8px 0 5px}
+.subtitle{color:#78877c;font-size:15px;font-weight:300}
+.gold-line{width:90px;height:3px;background:linear-gradient(90deg,#e6d39b,var(--gold));border-radius:10px;margin:22px auto}
+.welcome{text-align:center;margin-bottom:32px}
+.welcome h2{font-size:23px;font-weight:500;color:var(--deep);margin:0 0 5px}
+.welcome p{color:#7b8a80;font-size:14px;margin:0;font-weight:300}
+.menus{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:#fff;border:1px solid #e4ebe2;border-radius:22px;padding:30px 20px 25px;text-align:center;text-decoration:none;color:inherit;box-shadow:0 8px 25px #193b2409;transition:.25s;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;top:0;left:0;width:100%;height:4px;background:linear-gradient(90deg,var(--green),var(--gold))}
+.card:hover{transform:translateY(-7px);box-shadow:0 16px 32px #193b2419;border-color:#d6c28a}
+.icon{width:76px;height:76px;margin:5px auto 17px;border-radius:22px;background:#edf5ee;display:flex;align-items:center;justify-content:center;color:var(--green);font-size:36px}
+.card:nth-child(2) .icon{background:#faf4e6;color:#a47c20}
+.card:nth-child(3) .icon{background:#eef2ed;color:#426b50}
+.card h3{font-size:19px;color:var(--deep);font-weight:500;margin:0 0 8px}
+.card p{font-size:13px;color:#829087;font-weight:300;line-height:1.8;margin:0}
+.open{display:inline-block;margin-top:22px;padding:9px 23px;background:var(--green);color:white;border-radius:30px;font-size:13px}
+.card:nth-child(2) .open{background:#a47d24}
+.install-wrap{text-align:center;margin-top:26px}
+.install-btn{display:none;border:0;border-radius:30px;padding:11px 24px;background:var(--deep);color:#fff;font:500 14px 'Kanit',sans-serif;cursor:pointer;box-shadow:0 5px 15px #104d3422}
+.install-note{display:none;margin:10px auto 0;max-width:440px;color:#78877c;font-size:12px;line-height:1.7}
+.footer{text-align:center;margin-top:55px;padding:20px 10px;border-top:1px solid #e5ebe3;color:#91a096;font-size:12px;font-weight:300}
 .footer span{color:var(--gold)}
-@media(max-width:750px){
-  .menus{
-    grid-template-columns:1fr;
-    max-width:430px;
-    margin:auto;
-  }
-  .page{padding:20px 15px}
-  .header{padding:15px 5px 25px}
-  .logo{width:120px;height:120px}
-  .card{padding:25px 18px}
-  .footer{margin-top:35px}
-}
+@media(max-width:750px){.menus{grid-template-columns:1fr;max-width:430px;margin:auto}.page{padding:20px 15px}.header{padding:15px 5px 25px}.logo{width:120px;height:120px}.card{padding:25px 18px}.footer{margin-top:35px}}
 </style>
 </head>
-
 <body>
 <div class="page">
-
 <header class="header">
-  <img class="logo"
-       src="https://lh3.googleusercontent.com/d/1TvTtvhraUUSW5bwMb11KO4GKWPhEvCX4"
-       alt="โลโก้หน่วยงาน">
-
+  <img class="logo" src="https://lh3.googleusercontent.com/d/1TvTtvhraUUSW5bwMb11KO4GKWPhEvCX4" alt="โลโก้หน่วยงาน">
   <div class="eyebrow">STAFF ATTENDANCE SYSTEM</div>
   <h1>ระบบลงเวลาปฏิบัติงาน</h1>
   <div class="subtitle">ระบบบริหารจัดการและบันทึกเวลาปฏิบัติงาน</div>
   <div class="gold-line"></div>
 </header>
-
 <section class="welcome">
   <h2>ยินดีต้อนรับ</h2>
   <p>กรุณาเลือกระบบที่ต้องการใช้งาน</p>
 </section>
-
 <main class="menus">
-
-  <!-- 1. ระบบลงเวลา -->
-  <a class="card"
-     href="https://tmwath.github.io/staffscanner/scanner.html">
-    <div class="icon">▦</div>
-    <h3>ระบบลงเวลาเข้างาน</h3>
+  <a class="card" href="https://tmwath.github.io/staffscanner/scanner.html">
+    <div class="icon">▦</div><h3>ระบบลงเวลาเข้างาน</h3>
     <p>สแกน QR Code บัตรพนักงาน<br>บันทึกเวลาเข้าและเวลาออก</p>
     <span class="open">เข้าสู่ระบบ →</span>
   </a>
-
-  <!-- 2. หน้าสำหรับพิมพ์ -->
-  <a class="card"
-     href="https://script.google.com/macros/s/AKfycbyKHHydBv1cSeP6fuRa_vzblwtiy4i6CxSMFGcgCuYQbJCSId_5f-IVeqWbvnVcjlK3ww/exec?page=print">
-    <div class="icon">▤</div>
-    <h3>หน้าสำหรับพิมพ์</h3>
+  <a class="card" href="https://script.google.com/macros/s/AKfycbyKHHydBv1cSeP6fuRa_vzblwtiy4i6CxSMFGcgCuYQbJCSId_5f-IVeqWbvnVcjlK3ww/exec?page=print">
+    <div class="icon">▤</div><h3>หน้าสำหรับพิมพ์</h3>
     <p>จัดเตรียมและพิมพ์เอกสาร<br>ที่เกี่ยวข้องกับระบบลงเวลา</p>
     <span class="open">เข้าสู่หน้าพิมพ์ →</span>
   </a>
-
-  <!-- 3. จัดการและรายงาน -->
-  <a class="card"
-     href="https://script.google.com/macros/s/AKfycbyKHHydBv1cSeP6fuRa_vzblwtiy4i6CxSMFGcgCuYQbJCSId_5f-IVeqWbvnVcjlK3ww/exec?page=admin">
-    <div class="icon">♧</div>
-    <h3>จัดการและรายงาน</h3>
+  <a class="card" href="https://script.google.com/macros/s/AKfycbyKHHydBv1cSeP6fuRa_vzblwtiy4i6CxSMFGcgCuYQbJCSId_5f-IVeqWbvnVcjlK3ww/exec?page=admin">
+    <div class="icon">♧</div><h3>จัดการและรายงาน</h3>
     <p>จัดการข้อมูลพนักงาน<br>ตรวจสอบและดูรายงานการลงเวลา</p>
     <span class="open">เข้าสู่ระบบ →</span>
   </a>
-
 </main>
-
-<footer class="footer">
-  STAFF ATTENDANCE SYSTEM
-  <br>
-  <span>✦</span> ระบบบริหารจัดการเวลาปฏิบัติงาน <span>✦</span>
-</footer>
-
+<div class="install-wrap">
+  <button id="installBtn" class="install-btn" type="button">ติดตั้งแอป TMWA Staff</button>
+  <div id="installNote" class="install-note">หากใช้ iPhone/iPad ให้เปิดด้วย Safari กดปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”</div>
 </div>
+<footer class="footer">STAFF ATTENDANCE SYSTEM<br><span>✦</span> ระบบบริหารจัดการเวลาปฏิบัติงาน <span>✦</span></footer>
+</div>
+<script>
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById('installBtn');
+const installNote = document.getElementById('installNote');
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js', {scope:'./'})
+      .catch(err => console.error('Service Worker registration failed:', err));
+  });
+}
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installBtn.style.display = 'inline-block';
+});
+installBtn.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  installBtn.style.display = 'none';
+});
+window.addEventListener('appinstalled', () => installBtn.style.display = 'none');
+
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+if (isIOS && !isStandalone) installNote.style.display = 'block';
+</script>
 </body>
 </html>
