@@ -73,11 +73,24 @@ function setMode(m){
   document.getElementById('outBtn').className=m==='OUT'?'active out':'';
   document.getElementById('status').textContent=m==='IN'?'โหมดบันทึกเวลาเข้างาน':'โหมดบันทึกเวลาออกงาน';
 }
-function speak(text){
-  if(!('speechSynthesis' in window)||!text)return;
+function speak(text) {
+  if (!('speechSynthesis' in window) || !text) return;
+
   speechSynthesis.cancel();
-  const utterance=new SpeechSynthesisUtterance(text);
-  utterance.lang='th-TH';utterance.rate=0.92;
+
+  // โหลดเสียงอีกครั้ง เผื่อ Windows เพิ่งโหลดรายการเสียง
+  if (!thaiFemaleVoice) loadThaiVoice();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  utterance.lang = 'th-TH';
+  utterance.rate = 0.92;
+  utterance.pitch = 1.08;
+
+  if (thaiFemaleVoice) {
+    utterance.voice = thaiFemaleVoice;
+  }
+
   speechSynthesis.speak(utterance);
 }
 function showResult(r){
