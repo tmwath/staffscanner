@@ -12,7 +12,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TMWA Staff">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<script
+  src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"
+  onerror="window.qrLibraryFailed=true">
+</script>
+
 <style>
 :root{--green:#176b45;--deep:#104d34;--gold:#d6ad35;--bg:#f4f7f3}
 *{box-sizing:border-box}
@@ -29,17 +34,19 @@ body{margin:0;padding:20px;background:linear-gradient(135deg,#f4f8f3,#eef3ed);fo
 .mode button.active.out{background:#a87913;color:white}
 .camera{max-width:520px;margin:auto}
 #reader{width:100%;min-height:260px;border:2px dashed #9bb6a0;border-radius:18px;padding:10px;background:#f9fcf8;overflow:hidden}
-#reader video{border-radius:12px}
+#reader video{width:100%!important;border-radius:12px;object-fit:cover}
+#reader img{max-width:100%}
 .hint{text-align:center;color:#6a7c70;margin:14px 0}
 .result{display:none;margin:18px auto;padding:20px;border-radius:16px;text-align:center;background:#f0f7f0;border:1px solid #d5e7d6}
 .result.error{background:#fff5f2;border-color:#f0d0c8}
 .person{font-size:25px;font-weight:800;color:var(--deep);margin:10px}
 .time{font-size:34px;font-weight:800;color:var(--green)}
-.status{text-align:center;color:#64776a;font-size:14px;margin-top:12px}
+.status{text-align:center;color:#64776a;font-size:14px;margin-top:12px;overflow-wrap:anywhere}
 .footer{text-align:center;color:#809084;font-size:12px;padding:12px}
-@media(max-width:600px){body{padding:8px}.panel{margin:5px auto}.title{font-size:22px}.content{padding:12px}}
+@media(max-width:600px){body{padding:8px}.panel{margin:5px auto}.title{font-size:22px}.content{padding:12px}.person{font-size:21px}.time{font-size:29px}}
 </style>
 </head>
+
 <body>
 <main class="panel">
 <header class="head">
@@ -47,105 +54,296 @@ body{margin:0;padding:20px;background:linear-gradient(135deg,#f4f8f3,#eef3ed);fo
   <div class="title">ระบบลงเวลาปฏิบัติงาน</div>
   <div class="sub">STAFF ATTENDANCE SYSTEM</div>
 </header>
+
 <section class="content">
   <div class="mode">
-    <button id="inBtn" class="active in" onclick="setMode('IN')">เข้างาน</button>
-    <button id="outBtn" onclick="setMode('OUT')">ออกงาน</button>
+    <button id="inBtn" class="active in" type="button" onclick="setMode('IN')">เข้างาน</button>
+    <button id="outBtn" type="button" onclick="setMode('OUT')">ออกงาน</button>
   </div>
+
   <div class="camera">
     <div id="reader"></div>
     <div class="hint">กรุณานำ QR Code บัตรพนักงานมาแสดงหน้ากล้อง</div>
   </div>
-  <div id="result" class="result">
-    <div id="message"></div><div id="person" class="person"></div><div id="time" class="time"></div>
+
+  <div id="result" class="result" aria-live="polite">
+    <div id="message"></div>
+    <div id="person" class="person"></div>
+    <div id="time" class="time"></div>
   </div>
+
   <div class="status" id="status">กำลังเตรียมกล้อง...</div>
 </section>
+
 <div class="footer">STAFF ATTENDANCE SYSTEM</div>
 </main>
+
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyKHHydBv1cSeP6fuRa_vzblwtiy4i6CxSMFGcgCuYQbJCSId_5f-IVeqWbvnVcjlK3ww/exec';
-let mode='IN', scanner=null, busy=false, lastToken='', lastAt=0;
+
+let mode = 'IN';
+let scanner = null;
+let scannerStarted = false;
+let busy = false;
+let lastToken = '';
+let lastAt = 0;
+
+const $ = id => document.getElementById(id);
+
+function setStatus(message){
+  $('status').textContent = message;
+}
 
 function setMode(m){
-  mode=m;
-  document.getElementById('inBtn').className=m==='IN'?'active in':'';
-  document.getElementById('outBtn').className=m==='OUT'?'active out':'';
-  document.getElementById('status').textContent=m==='IN'?'โหมดบันทึกเวลาเข้างาน':'โหมดบันทึกเวลาออกงาน';
+  mode = m;
+  $('inBtn').className = m === 'IN' ? 'active in' : '';
+  $('outBtn').className = m === 'OUT' ? 'active out' : '';
+  setStatus(m === 'IN' ? 'โหมดบันทึกเวลาเข้างาน' : 'โหมดบันทึกเวลาออกงาน');
 }
+
 function speak(text){
-  if(!('speechSynthesis' in window)||!text)return;
-  speechSynthesis.cancel();
-  const utterance=new SpeechSynthesisUtterance(text);
-  utterance.lang='th-TH';utterance.rate=0.92;
-  speechSynthesis.speak(utterance);
+  if(!('speechSynthesis' in window) || !text) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'th-TH';
+  utterance.rate = 0.92;
+  window.speechSynthesis.speak(utterance);
 }
+
 function showResult(r){
-  const box=document.getElementById('result');
-  box.style.display='block';box.className='result'+(r.ok?'':' error');
-  document.getElementById('message').textContent=r.message||'';
-  document.getElementById('person').textContent=r.employee?r.employee.first+' '+r.employee.last:'';
-  document.getElementById('time').textContent=r.time||'';
-  speak(r.speech||r.message);
+  const box = $('result');
+  box.style.display = 'block';
+  box.className = 'result' + (r.ok ? '' : ' error');
+  $('message').textContent = r.message || '';
+  $('person').textContent = r.employee
+    ? (r.employee.first + ' ' + r.employee.last)
+    : '';
+  $('time').textContent = r.time || '';
+  speak(r.speech || r.message);
 }
-function sendToken(token){
-  return new Promise((resolve,reject)=>{
-    const callbackName='scanCallback_'+Date.now()+'_'+Math.random().toString(36).slice(2);
-    const script=document.createElement('script');
-    const params=new URLSearchParams({api:'scan',token:token,action:mode,callback:callbackName});
-    const timeout=setTimeout(()=>{cleanup();reject(new Error('หมดเวลารอคำตอบจากระบบ กรุณาลองอีกครั้ง'));},20000);
-    function cleanup(){clearTimeout(timeout);script.remove();delete window[callbackName];}
-    window[callbackName]=data=>{cleanup();resolve(data);};
-    script.onerror=()=>{cleanup();reject(new Error('เชื่อมต่อ Google Apps Script ไม่สำเร็จ'));};
-    script.src=API_URL+'?'+params.toString();
+
+// เรียก Apps Script JSONP โดยระบุประเภท QR ให้ชัดเจน
+function sendToken(token, staffType, coords){
+  return new Promise((resolve, reject) => {
+    const callbackName =
+      'scanCallback_' + Date.now() + '_' +
+      Math.random().toString(36).slice(2);
+
+    const script = document.createElement('script');
+
+    const params = new URLSearchParams({
+      api: 'scan',
+      token: token,
+      action: mode,
+      type: staffType,
+      callback: callbackName
+    });
+
+    // พิกัดส่งเฉพาะ QR พนักงานประจำ
+    if(coords){
+      params.set('lat', coords.latitude);
+      params.set('lng', coords.longitude);
+      params.set('accuracy', coords.accuracy);
+    }
+
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error('หมดเวลารอคำตอบจากระบบ กรุณาลองอีกครั้ง'));
+    }, 20000);
+
+    function cleanup(){
+      clearTimeout(timeout);
+      script.remove();
+      delete window[callbackName];
+    }
+
+    window[callbackName] = data => {
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      cleanup();
+      reject(new Error('เชื่อมต่อ Google Apps Script ไม่สำเร็จ'));
+    };
+
+    script.src = API_URL + '?' + params.toString();
     document.body.appendChild(script);
   });
 }
-async function onScanSuccess(decodedText){
-  if(busy)return;
-  const now=Date.now();
-  if(decodedText===lastToken&&now-lastAt<5000)return;
-  lastToken=decodedText;lastAt=now;busy=true;
-  document.getElementById('status').textContent='กำลังตรวจสอบและบันทึกข้อมูล...';
-  try{
-    const result=await sendToken(decodedText);
-    showResult(result);
-    document.getElementById('status').textContent=result.ok?'บันทึกสำเร็จ พร้อมสแกนบัตรใบถัดไป':'ไม่สามารถบันทึกได้ พร้อมสแกนอีกครั้ง';
-  }catch(err){
-    showResult({ok:false,message:err.message||'เกิดข้อผิดพลาด'});
-    document.getElementById('status').textContent='เชื่อมต่อระบบไม่สำเร็จ';
-  }
-  setTimeout(()=>{busy=false;},1800);
-}
-async function startCamera(){
-  document.getElementById('status').textContent='กำลังค้นหากล้อง...';
-  try{
-    const cameras=await Html5Qrcode.getCameras();
-    if(!cameras||!cameras.length)throw new Error('ไม่พบกล้องที่เชื่อมต่อ');
-    const isMobile=/android|iphone|ipad|ipod/i.test(navigator.userAgent);
-    const camera=cameras.find(c=>/c920/i.test(c.label))||
-      cameras.find(c=>/webcam/i.test(c.label))||
-      (isMobile?(cameras.find(c=>/back|rear|environment|หลัง/i.test(c.label))||cameras[cameras.length-1]):cameras[0]);
-    scanner=new Html5Qrcode('reader');
-    document.getElementById('status').textContent='กำลังเปิดกล้อง '+(camera.label||'ที่เลือก');
-    await scanner.start(camera.id,{fps:10,qrbox:{width:240,height:240}},onScanSuccess);
-    document.getElementById('status').textContent='กล้องพร้อมใช้งาน กรุณาแสดง QR Code';
-  }catch(err){
-    console.error(err);
-    document.getElementById('status').textContent='เปิดกล้องไม่สำเร็จ: '+(err.message||err);
-  }
-}
-if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./service-worker.js',{scope:'./'})
-      .catch(err=>console.error('Service Worker registration failed:',err));
+
+function getGPS(){
+  return new Promise((resolve, reject) => {
+    if(!navigator.geolocation){
+      reject(new Error('อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง GPS'));
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      position => resolve(position.coords),
+      error => {
+        let message = 'ไม่สามารถอ่านตำแหน่ง GPS ได้';
+
+        if(error.code === error.PERMISSION_DENIED){
+          message = 'กรุณาอนุญาตให้เว็บไซต์เข้าถึงตำแหน่ง';
+        }else if(error.code === error.POSITION_UNAVAILABLE){
+          message = 'ไม่พบตำแหน่ง GPS กรุณาตรวจสอบสัญญาณ';
+        }else if(error.code === error.TIMEOUT){
+          message = 'หมดเวลารอ GPS กรุณาลองอีกครั้ง';
+        }
+
+        reject(new Error(message));
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0
+      }
+    );
   });
 }
-window.addEventListener('load',()=>{
+
+async function processToken(token){
+  setStatus('กำลังตรวจสอบ QR เจ้าหน้าที่คลินิก...');
+
+  // ขั้นแรกลองตรวจ Token ในชีตเจ้าหน้าที่คลินิก
+  const clinicResult = await sendToken(token, 'CLINIC', null);
+
+  // ถ้าพบพนักงานในชีตคลินิก ให้จบที่นี่ ไม่ต้องขอ GPS
+  if(clinicResult && clinicResult.employee){
+    showResult(clinicResult);
+    setStatus(
+      clinicResult.ok
+        ? 'บันทึกข้อมูลเรียบร้อย พร้อมสแกนบัตรใบถัดไป'
+        : (clinicResult.message || 'ไม่สามารถบันทึกข้อมูลได้')
+    );
+    return;
+  }
+
+  // ไม่พบ Token ในคลินิก จึงตรวจเป็นพนักงานประจำ
+  setStatus('กำลังอ่านตำแหน่ง GPS สำหรับพนักงานประจำ...');
+
+  const coords = await getGPS();
+
+  setStatus('กำลังตรวจสอบ QR พนักงานประจำ...');
+
+  const permanentResult = await sendToken(token, 'PERMANENT', coords);
+
+  showResult(permanentResult);
+
+  setStatus(
+    permanentResult.ok
+      ? 'บันทึกข้อมูลพนักงานประจำเรียบร้อย'
+      : (permanentResult.message || 'ไม่สามารถบันทึกข้อมูลได้')
+  );
+}
+
+async function onScanSuccess(decodedText){
+  if(busy) return;
+
+  const token = String(decodedText || '').trim();
+  if(!token) return;
+
+  const now = Date.now();
+  if(token === lastToken && now - lastAt < 5000) return;
+
+  lastToken = token;
+  lastAt = now;
+  busy = true;
+
+  setStatus('อ่าน QR สำเร็จ กำลังตรวจสอบข้อมูล...');
+
+  try{
+    await processToken(token);
+  }catch(err){
+    console.error('Scan processing error:', err);
+    showResult({
+      ok:false,
+      message:err.message || 'เกิดข้อผิดพลาดในการตรวจสอบ QR'
+    });
+    setStatus('ไม่สามารถดำเนินการได้ กรุณาลองอีกครั้ง');
+  }
+
+  setTimeout(() => {
+    busy = false;
+    setStatus('กล้องพร้อมใช้งาน กรุณาสแกนบัตร');
+  }, 2500);
+}
+
+async function startCamera(){
+  if(!window.isSecureContext){
+    setStatus('กรุณาเปิดเว็บไซต์ผ่าน HTTPS');
+    return;
+  }
+
+  if(window.qrLibraryFailed || typeof Html5Qrcode === 'undefined'){
+    setStatus('โหลดระบบอ่าน QR ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต');
+    return;
+  }
+
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    setStatus('เบราว์เซอร์ไม่รองรับการเปิดกล้อง');
+    return;
+  }
+
+  if(scannerStarted) return;
+
+  setStatus('กำลังค้นหากล้อง...');
+
+  try{
+    const cameras = await Html5Qrcode.getCameras();
+
+    if(!cameras || cameras.length === 0){
+      throw new Error('ไม่พบกล้องที่เชื่อมต่อ');
+    }
+
+    const camera =
+      cameras.find(c => /c920/i.test(c.label || '')) ||
+      cameras.find(c => /webcam/i.test(c.label || '')) ||
+      cameras.find(c => /back|rear|environment|หลัง/i.test(c.label || '')) ||
+      cameras[0];
+
+    scanner = new Html5Qrcode('reader');
+
+    setStatus('กำลังเปิดกล้อง ' + (camera.label || 'ที่เลือก') + '...');
+
+    await scanner.start(
+      camera.id,
+      {
+        fps: 10,
+        qrbox: { width: 240, height: 240 },
+        aspectRatio: 1
+      },
+      onScanSuccess,
+      function(){ /* ไม่แสดงข้อความเมื่อยังหา QR ไม่พบ */ }
+    );
+
+    scannerStarted = true;
+    setStatus('กล้องพร้อมใช้งาน กรุณาแสดง QR Code');
+
+  }catch(err){
+    console.error('Camera error:', err);
+    setStatus('เปิดกล้องไม่สำเร็จ: ' + (err.message || err));
+  }
+}
+
+// PWA service worker
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js', {scope:'./'})
+      .catch(err => console.error('Service Worker registration failed:', err));
+  });
+}
+
+window.addEventListener('load', () => {
   setMode('IN');
-  if(!window.isSecureContext){document.getElementById('status').textContent='กรุณาเปิดเว็บไซต์ผ่าน HTTPS';return;}
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){document.getElementById('status').textContent='เบราว์เซอร์ไม่รองรับการเปิดกล้อง';return;}
   startCamera();
+});
+
+window.addEventListener('beforeunload', () => {
+  if(scanner && scannerStarted){
+    scanner.stop().catch(err => console.warn('Camera stop error:', err));
+  }
 });
 </script>
 </body>
