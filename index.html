@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="TMWA Staff">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
 :root{--green:#176b45;--deep:#104d34;--gold:#c9a23a;--ink:#243b30}
 *{box-sizing:border-box}
@@ -32,12 +33,12 @@ h1{color:var(--deep);font-size:clamp(27px,5vw,39px);font-weight:600;margin:8px 0
 .card:before{content:"";position:absolute;top:0;left:0;width:100%;height:4px;background:linear-gradient(90deg,var(--green),var(--gold))}
 .card:hover{transform:translateY(-7px);box-shadow:0 16px 32px #193b2419;border-color:#d6c28a}
 .icon{width:76px;height:76px;margin:5px auto 17px;border-radius:22px;background:#edf5ee;display:flex;align-items:center;justify-content:center;color:var(--green);font-size:36px}
-.card:nth-child(2) .icon{background:#faf4e6;color:#a47c20}
+.card:nth-child(2) .icon,.card:nth-child(4) .icon{background:#faf4e6;color:#a47c20}
 .card:nth-child(3) .icon{background:#eef2ed;color:#426b50}
 .card h3{font-size:19px;color:var(--deep);font-weight:500;margin:0 0 8px}
 .card p{font-size:13px;color:#829087;font-weight:300;line-height:1.8;margin:0}
 .open{display:inline-block;margin-top:22px;padding:9px 23px;background:var(--green);color:white;border-radius:30px;font-size:13px}
-.card:nth-child(2) .open{background:#a47d24}
+.card:nth-child(2) .open,.card:nth-child(4) .open{background:#a47d24}
 .install-wrap{text-align:center;margin-top:26px}
 .install-btn{display:none;border:0;border-radius:30px;padding:11px 24px;background:var(--deep);color:#fff;font:500 14px 'Kanit',sans-serif;cursor:pointer;box-shadow:0 5px 15px #104d3422}
 .install-note{display:none;margin:10px auto 0;max-width:440px;color:#78877c;font-size:12px;line-height:1.7}
@@ -46,6 +47,7 @@ h1{color:var(--deep);font-size:clamp(27px,5vw,39px);font-weight:600;margin:8px 0
 @media(max-width:750px){.menus{grid-template-columns:1fr;max-width:430px;margin:auto}.page{padding:20px 15px}.header{padding:15px 5px 25px}.logo{width:120px;height:120px}.card{padding:25px 18px}.footer{margin-top:35px}}
 </style>
 </head>
+
 <body>
 <div class="page">
 <header class="header">
@@ -55,33 +57,59 @@ h1{color:var(--deep);font-size:clamp(27px,5vw,39px);font-weight:600;margin:8px 0
   <div class="subtitle">ระบบบริหารจัดการและบันทึกเวลาปฏิบัติงาน</div>
   <div class="gold-line"></div>
 </header>
+
 <section class="welcome">
   <h2>ยินดีต้อนรับ</h2>
   <p>กรุณาเลือกระบบที่ต้องการใช้งาน</p>
 </section>
+
 <main class="menus">
-  <a class="card" href="https://tmwath.github.io/staffscanner/scanner.html">
-    <div class="icon">▦</div><h3>ระบบลงเวลาเข้างาน</h3>
-    <p>สแกน QR Code บัตรพนักงาน<br>บันทึกเวลาเข้าและเวลาออก</p>
+
+  <!-- Scanner: ใช้หน้า Index ของ Google Apps Script เวอร์ชันล่าสุด -->
+  <a class="card" href="https://script.google.com/macros/s/AKfycbyKHHydBv1cSeP6fuRa_vzblwtiy4i6CxSMFGcgCuYQbJCSId_5f-IVeqWbvnVcjlK3ww/exec">
+    <div class="icon">▦</div>
+    <h3>ระบบลงเวลาเข้างาน</h3>
+    <p>สแกน QR Code บัตรพนักงาน<br>รองรับเจ้าหน้าที่คลินิกและพนักงานประจำ</p>
     <span class="open">เข้าสู่ระบบ →</span>
   </a>
-  <a class="card" href="https://script.google.com/macros/s/AKfycbyKHHydBv1cSeP6fuRa_vzblwtiy4i6CxSMFGcgCuYQbJCSId_5f-IVeqWbvnVcjlK3ww/exec?page=print">
-    <div class="icon">▤</div><h3>หน้าสำหรับพิมพ์</h3>
-    <p>จัดเตรียมและพิมพ์เอกสาร<br>ที่เกี่ยวข้องกับระบบลงเวลา</p>
-    <span class="open">เข้าสู่หน้าพิมพ์ →</span>
+
+  <!-- Clinic report -->
+  <a class="card" href="https://script.google.com/macros/s/AKfycbyKHHydBv1cSeP6fuRa_vzblwtiy4i6CxSMFGcgCuYQbJCSId_5f-IVeqWbvnVcjlK3ww/exec?page=print&type=CLINIC">
+    <div class="icon">▤</div>
+    <h3>พิมพ์รายงานเจ้าหน้าที่คลินิก</h3>
+    <p>ดูและพิมพ์รายงานเวลาเข้า–ออก<br>เฉพาะข้อมูลเจ้าหน้าที่คลินิก</p>
+    <span class="open">เปิดรายงานคลินิก →</span>
   </a>
+
+  <!-- Permanent staff report -->
+  <a class="card" href="https://script.google.com/macros/s/AKfycbyKHHydBv1cSeP6fuRa_vzblwtiy4i6CxSMFGcgCuYQbJCSId_5f-IVeqWbvnVcjlK3ww/exec?page=print&type=PERMANENT">
+    <div class="icon">▧</div>
+    <h3>พิมพ์รายงานพนักงานประจำ</h3>
+    <p>ดูและพิมพ์รายงานเวลาเข้า–ออก<br>เฉพาะข้อมูลพนักงานประจำ</p>
+    <span class="open">เปิดรายงานพนักงานประจำ →</span>
+  </a>
+
+  <!-- Admin -->
   <a class="card" href="https://script.google.com/macros/s/AKfycbyKHHydBv1cSeP6fuRa_vzblwtiy4i6CxSMFGcgCuYQbJCSId_5f-IVeqWbvnVcjlK3ww/exec?page=admin">
-    <div class="icon">♧</div><h3>จัดการและรายงาน</h3>
+    <div class="icon">♧</div>
+    <h3>จัดการและรายงาน</h3>
     <p>จัดการข้อมูลพนักงาน<br>ตรวจสอบและดูรายงานการลงเวลา</p>
     <span class="open">เข้าสู่ระบบ →</span>
   </a>
+
 </main>
+
 <div class="install-wrap">
   <button id="installBtn" class="install-btn" type="button">ติดตั้งแอป TMWA Staff</button>
   <div id="installNote" class="install-note">หากใช้ iPhone/iPad ให้เปิดด้วย Safari กดปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”</div>
 </div>
-<footer class="footer">STAFF ATTENDANCE SYSTEM<br><span>✦</span> ระบบบริหารจัดการเวลาปฏิบัติงาน <span>✦</span></footer>
+
+<footer class="footer">
+  STAFF ATTENDANCE SYSTEM<br>
+  <span>✦</span> ระบบบริหารจัดการเวลาปฏิบัติงาน <span>✦</span>
+</footer>
 </div>
+
 <script>
 let deferredInstallPrompt = null;
 const installBtn = document.getElementById('installBtn');
@@ -93,11 +121,13 @@ if ('serviceWorker' in navigator) {
       .catch(err => console.error('Service Worker registration failed:', err));
   });
 }
+
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   deferredInstallPrompt = event;
   installBtn.style.display = 'inline-block';
 });
+
 installBtn.addEventListener('click', async () => {
   if (!deferredInstallPrompt) return;
   deferredInstallPrompt.prompt();
@@ -105,11 +135,19 @@ installBtn.addEventListener('click', async () => {
   deferredInstallPrompt = null;
   installBtn.style.display = 'none';
 });
-window.addEventListener('appinstalled', () => installBtn.style.display = 'none');
+
+window.addEventListener('appinstalled', () => {
+  installBtn.style.display = 'none';
+});
 
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-if (isIOS && !isStandalone) installNote.style.display = 'block';
+const isStandalone =
+  window.matchMedia('(display-mode: standalone)').matches ||
+  window.navigator.standalone === true;
+
+if (isIOS && !isStandalone) {
+  installNote.style.display = 'block';
+}
 </script>
 </body>
 </html>
